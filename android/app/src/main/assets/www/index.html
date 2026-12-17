@@ -500,12 +500,14 @@ document.querySelectorAll('.cb').forEach(b=>{const k=b.dataset.k;
  b.addEventListener('contextmenu',e=>e.preventDefault())});
 // жесты на поле
 let sw=null;const field=$('field');
-field.addEventListener('pointerdown',e=>{audio();sw={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),moved:false,drop:0};try{field.setPointerCapture(e.pointerId)}catch(_){}});
-field.addEventListener('pointermove',e=>{if(!sw||!canAct())return;const step=CS*.9;
- while(e.clientX-sw.x>step){move(1);sw.x+=step;sw.moved=true}while(sw.x-e.clientX>step){move(-1);sw.x-=step;sw.moved=true}
- while(e.clientY-sw.y>step){if(softStep())sw.drop++;sw.y+=step;sw.moved=true}if(sw.y-e.clientY>step*1.5){sw.y=e.clientY;sw.moved=true}});
+field.addEventListener('pointerdown',e=>{audio();sw={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),moved:false,axis:null};try{field.setPointerCapture(e.pointerId)}catch(_){}});
+// свайп фиксирует направление: вбок — только сдвиг, вниз — только падение, наискось не бывает
+field.addEventListener('pointermove',e=>{if(!sw||!canAct())return;const step=CS*.9,dx=e.clientX-sw.x0,dy=e.clientY-sw.y0;
+ if(!sw.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<CS*.45)return;sw.axis=Math.abs(dx)>Math.abs(dy)?'h':(dy>0?'v':'up');sw.x=sw.x0;sw.y=sw.y0;sw.moved=true}
+ if(sw.axis==='h'){while(e.clientX-sw.x>step){move(1);sw.x+=step}while(sw.x-e.clientX>step){move(-1);sw.x-=step}}
+ else if(sw.axis==='v'){while(e.clientY-sw.y>step){softStep();sw.y+=step}}});
 field.addEventListener('pointerup',e=>{if(!sw)return;const dt=performance.now()-sw.t,dy=e.clientY-sw.y0,dx=e.clientX-sw.x0;
- if(canAct()){if(dt<260&&dy>CS*2.2&&Math.abs(dy)>Math.abs(dx)*1.5)hardDrop();else if(!sw.moved&&Math.hypot(dx,dy)<CS*.6)rotate(e.clientX<field.getBoundingClientRect().left+field.clientWidth*.2?-1:1)}
+ if(canAct()){if(sw.axis==='v'&&dt<260&&dy>CS*2.2)hardDrop();else if(!sw.moved&&Math.hypot(dx,dy)<CS*.6)rotate(e.clientX<field.getBoundingClientRect().left+field.clientWidth*.2?-1:1)}
  sw=null});
 field.addEventListener('pointercancel',()=>{sw=null});
 // клавиатура (для компьютера)
