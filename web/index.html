@@ -51,14 +51,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .mrow button:first-child{margin-left:0}.mrow button:last-child{margin-right:0}
 
 /* ---------- игра ---------- */
-#game{padding-left:6px;padding-right:6px;justify-content:center}
+#game{padding-left:6px;padding-right:6px;justify-content:flex-start}
 .top{width:100%;display:flex;align-items:center;justify-content:space-between}
 .sq{width:min(42px,5.2vh);height:min(42px,5.2vh);border-radius:13px;background:#131b40;border:1.5px solid #27346f;display:grid;place-items:center;flex:none}
 .sq:active{transform:scale(.94)}
 .sq svg{width:46%;height:46%}
 .tc{text-align:center}
 .ttl{font:900 min(19px,2.5vh)/1 var(--num);letter-spacing:2px;background:linear-gradient(180deg,#7ff3ff,#2a7dff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.st b.score{font:900 min(24px,3.2vh)/1.1 var(--num);text-shadow:0 4px 20px rgba(80,140,255,.25);transition:transform .12s}
+.st b.score{font:900 min(24px,3.2vh)/1.15 var(--num);margin-top:1px;text-shadow:0 4px 20px rgba(80,140,255,.25);transition:transform .12s}
 .score.bump{transform:scale(1.08)}
 .stats{width:100%;display:flex;justify-content:space-between;align-items:flex-end;margin:min(6px,.8vh) 0 min(6px,.8vh);padding:0 2px}
 .st{min-width:0}
@@ -409,7 +409,7 @@ function drawSide(){if(!G)return;
 
 // ================= HUD =================
 function updScore(bump){$('hScore').textContent=fmt(G.score);if(bump){const e=$('hScore');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');setTimeout(()=>e.classList.remove('bump'),140)}
- if(MODES[G.mode].val==='score'&&G.mode!=='challenge')$('hBest').textContent=fmt(Math.max(bestOf(G.mode)||0,G.score))}
+ if(MODES[G.mode].val==='score'&&G.mode!=='challenge'){$('hBest').textContent=fmt(Math.max(bestOf(G.mode)||0,G.score));fitAll()}}
 function fitTxt(e){const L=e.textContent.length;if(e.dataset.len==L)return;e.dataset.len=L;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>7){f-=.5;e.style.fontSize=f+'px'}}
 function fitAll(){fitTxt($('hBest'));fitTxt($('hLines'))}
 function updTimer(){if(G.mode==='time')$('hLines').textContent=fmtT(G.timeLeft).replace(/\.\d+$/,'');if(G.mode==='sprint')$('hBest').textContent=fmtT(G.t);fitAll()}
